@@ -1,9 +1,9 @@
 export type Status = 'found' | 'dev' | 'plan';
 
 export const statusLabel: Record<Status, string> = {
-  found: 'Research foundation',
-  dev: 'Active development',
-  plan: 'Planned / future',
+  found: 'Available prototype',
+  dev: 'In development',
+  plan: 'Roadmap',
 };
 
 export interface Stage {
@@ -87,7 +87,7 @@ export const stages: Stage[] = [
     status: 'found',
     agent: 'Statistical agent',
     summary:
-      'A compositional bandgap surrogate and pretrained graph-network potentials prioritise what deserves compute.',
+      'A compositional bandgap surrogate and pretrained graph-network potentials prioritize what deserves compute.',
     points: [
       'RandomForest + GradientBoosting ensemble with bootstrap dispersion',
       'MEGNet / M3GNet formation energies with model-disagreement tracking',
@@ -120,7 +120,7 @@ export const stages: Stage[] = [
     status: 'found',
     agent: 'Physical agent',
     summary:
-      'A 26-step first-principles workflow characterises a single material in depth, developed against α-CsPbI₃.',
+      'A 26-step first-principles workflow characterizes a single material in depth, developed against α-CsPbI₃.',
     points: [
       'Relaxation, SCF, band structure, DOS, spin–orbit coupling',
       'Meta-GGA (SCAN, r²SCAN) and hybrid HSE06',

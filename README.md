@@ -29,7 +29,8 @@ sitemap URL in `public/robots.txt`.
 
 | What | File |
 |---|---|
-| Page sections and copy | `src/pages/index.astro` |
+| Landing page (short, commercial) | `src/pages/index.astro` |
+| Technical overview (science, architecture) | `src/pages/technical.astro` |
 | Architecture stages, agents, statuses | `src/data/architecture.ts` |
 | SEO / Open Graph defaults | `src/layouts/Base.astro` |
 | Colours, typography, shared styles | `src/styles/global.css` |
@@ -40,5 +41,5 @@ sitemap URL in `public/robots.txt`.
 ### Content rules
 
 - Stage indicators must reflect the repository: `found` = exists in code, `dev` = active development,
-  `plan` = planned / future. Move a capability only when it lands in the public repository.
+  `plan` = roadmap. Labels shown: Available prototype / In development / Roadmap. Move a capability only when it lands in the public repository.
 - No invented metrics, customers, partners or funding. Exploratory results are labelled as such.
