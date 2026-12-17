@@ -66,13 +66,13 @@ const pulses = [0, 1, 2];
     </marker>
   </defs>
 
-  <circle cx={cx} cy={cy} r={R} class="ring" />
+  <circle cx={cx} cy={cy} r={R} class="ring" fill="none" stroke="#1f2d3a" />
 
-  {arcs.map((d) => <path d={d} class="arc" marker-end="url(#loop-arrow)" />)}
+  {arcs.map((d) => <path d={d} class="arc" fill="none" stroke="#2a8f8b" stroke-width="1.4" marker-end="url(#loop-arrow)" />)}
 
   <g class="pulses" aria-hidden="true">
     {pulses.map((k) => (
-      <circle r="3.2" class="pulse">
+      <circle r="3.2" class="pulse" fill="#3fd0c9">
         <animateMotion dur={`${DUR}s`} begin={`${(-k * DUR) / pulses.length}s`} repeatCount="indefinite" path={orbit} />
       </circle>
     ))}
@@ -80,17 +80,17 @@ const pulses = [0, 1, 2];
 
   {nodes.map((n) => (
     <g class={`node node--${n.kind}`}>
-      <rect x={n.x - BW / 2} y={n.y - BH / 2} width={BW} height={BH} rx="3" />
-      <text x={n.x} y={n.y - 3} text-anchor="middle">{n.label}</text>
-      <text x={n.x} y={n.y + 13} text-anchor="middle" class="sub">{n.sub}</text>
+      <rect x={n.x - BW / 2} y={n.y - BH / 2} width={BW} height={BH} rx="3" fill="#0e161f" stroke={n.kind === 'comp' ? '#3fd0c9' : '#8fa3c7'} stroke-dasharray={n.kind === 'comp' ? undefined : '4 3'} />
+      <text x={n.x} y={n.y - 3} text-anchor="middle" fill="#e7ecf1">{n.label}</text>
+      <text x={n.x} y={n.y + 13} text-anchor="middle" class="sub" fill="#8796a6">{n.sub}</text>
     </g>
   ))}
 
   <g class="center">
-    <circle cx={cx} cy={cy} r="46" class="halo" />
-    <circle cx={cx} cy={cy} r="44" />
-    <text x={cx} y={cy - 4} text-anchor="middle">Human</text>
-    <text x={cx} y={cy + 12} text-anchor="middle" class="sub">supervision</text>
+    <circle cx={cx} cy={cy} r="46" class="halo" fill="none" stroke="#e3b562" />
+    <circle cx={cx} cy={cy} r="44" fill="#111b25" stroke="#e3b562" stroke-width="1.2" />
+    <text x={cx} y={cy - 4} text-anchor="middle" fill="#e7ecf1">Human</text>
+    <text x={cx} y={cy + 12} text-anchor="middle" class="sub" fill="#8796a6">supervision</text>
   </g>
 </svg>
 
@@ -117,37 +117,17 @@ const pulses = [0, 1, 2];
     fill: var(--accent);
     filter: drop-shadow(0 0 4px rgba(63, 208, 201, 0.8));
   }
-  .node rect {
-    fill: var(--bg-2);
-    stroke: var(--line-strong);
-  }
-  .node--comp rect {
-    stroke: var(--stage-found);
-  }
-  .node--lab rect,
-  .node--plan rect {
-    stroke: var(--stage-plan);
-    stroke-dasharray: 4 3;
-  }
   text {
-    fill: var(--text);
     font-size: 12.5px;
     font-weight: 550;
   }
   text.sub {
-    fill: var(--muted);
     font-size: 10.5px;
     font-weight: 400;
     font-family: var(--font-mono);
   }
-  .center circle {
-    fill: var(--surface);
-    stroke: var(--amber);
-    stroke-width: 1.2;
-  }
   .center .halo {
-    fill: none;
-    stroke: rgba(227, 181, 98, 0.35);
+    stroke-opacity: 0.35;
     transform-box: fill-box;
     transform-origin: center;
     animation: halo 4s ease-out infinite;
