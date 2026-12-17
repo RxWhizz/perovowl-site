@@ -1,0 +1,50 @@
+---
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="f-brand">
+      <Logo size={24} />
+      <p>From scientific knowledge to autonomous discovery.</p>
+    </div>
+    <div class="f-meta">
+      <p>
+        PEROVOWL is an early-stage, independently founded initiative. Product names are working labels and do not
+        imply commercial availability. Planned and future capabilities are marked as such.
+      </p>
+      <p class="mono">© {year} PEROVOWL · Source code GPL-3.0 · <a href="https://github.com/RxWhizz/PEROVOWL" target="_blank" rel="noopener">GitHub</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding: 3rem 0 3.5rem;
+    background: var(--bg);
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 2rem;
+  }
+  .f-brand p {
+    margin-top: 0.9rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .f-meta p {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .f-meta p + p {
+    margin-top: 0.9rem;
+    font-size: 0.75rem;
+  }
+  @media (max-width: 760px) {
+    .footer-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

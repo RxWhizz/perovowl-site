@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Page not found | PEROVOWL" noindex>
+  <Header />
+  <main id="main" class="nf grid-bg">
+    <div class="container">
+      <p class="mono code">404 · no converged structure at this path</p>
+      <h1>This page does not exist.</h1>
+      <p class="lead">The address may have changed, or the link was mistyped.</p>
+      <a class="btn btn-primary" href={base}>Back to PEROVOWL</a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+<style>
+  .nf {
+    min-height: calc(100vh - var(--header-h) - 200px);
+    display: flex;
+    align-items: center;
+    padding: 6rem 0;
+  }
+  .code {
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+  h1 {
+    margin-top: 1rem;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+  }
+  .lead {
+    color: var(--text-2);
+    margin: 1rem 0 2rem;
+  }
+</style>

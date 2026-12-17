@@ -1,0 +1,445 @@
+---
+import { stages, agents, statusLabel } from '../data/architecture';
+const phases = ['Knowledge', 'Discovery', 'Validation', 'Experimentation'] as const;
+---
+<div class="arch" data-arch>
+  <div class="arch-legend legend" aria-label="Legend">
+    <span class="stage stage--found">Existing research foundation</span>
+    <span class="stage stage--dev">Active development</span>
+    <span class="stage stage--plan">Planned / future capability</span>
+  </div>
+
+  <div class="arch-grid">
+    <ol class="flow" role="list">
+      {phases.map((phase) => (
+        <li class="phase">
+          <span class="phase-label">{phase}</span>
+          <ol class="phase-steps" role="list">
+            {stages
+              .filter((s) => s.phase === phase)
+              .map((s) => {
+                const n = stages.indexOf(s) + 1;
+                return (
+                  <li class:list={['step', `step--${s.status}`]} data-step={s.id}>
+                    <button
+                      type="button"
+                      class="step-btn"
+                      aria-expanded={n === 3 ? 'true' : 'false'}
+                      aria-controls={`detail-${s.id}`}
+                      data-step-btn={s.id}
+                    >
+                      <span class="step-n mono">{String(n).padStart(2, '0')}</span>
+                      <span class="step-title">{s.title}</span>
+                      <span class:list={['dot', `dot--${s.status}`]} aria-hidden="true"></span>
+                      <span class="sr-only">— {statusLabel[s.status]}</span>
+                    </button>
+                    <div class="detail" id={`detail-${s.id}`} data-detail={s.id} hidden={n !== 3}>
+                      <div class="detail-head">
+                        <span class:list={['stage', `stage--${s.status}`]}>{statusLabel[s.status]}</span>
+                        <span class="detail-agent mono">{s.agent}</span>
+                      </div>
+                      <h3>{s.title}</h3>
+                      <p>{s.summary}</p>
+                      <ul>
+                        {s.points.map((p) => <li>{p}</li>)}
+                      </ul>
+                      {(s.evidence || s.modules) && (
+                        <dl class="detail-meta">
+                          {s.evidence && (
+                            <div>
+                              <dt>Evidence level</dt>
+                              <dd>{s.evidence}</dd>
+                            </div>
+                          )}
+                          {s.modules && (
+                            <div>
+                              <dt>In repository</dt>
+                              <dd>{s.modules.map((m) => <code>{m}</code>)}</dd>
+                            </div>
+                          )}
+                        </dl>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+          </ol>
+        </li>
+      ))}
+    </ol>
+
+    <aside class="panel" aria-live="polite" data-panel></aside>
+  </div>
+
+  <div class="loop-note">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg>
+    <p>
+      Results from every validation and experimental stage feed back into candidate generation and model
+      training. In the existing computational loop, each retrained surrogate is the one the next screening round uses.
+    </p>
+  </div>
+
+  <div class="agents">
+    <h3 class="agents-title">Specialised agents, explicit tools</h3>
+    <p class="agents-sub">
+      Not a chatbot issuing prompts. Each agent is bound to the scientific tools appropriate to its role, and
+      decisions are mediated by physical validation and human oversight.
+    </p>
+    <ul class="agent-list" role="list">
+      {agents.map((a) => (
+        <li class="agent">
+          <div class="agent-head">
+            <span class="agent-name">{a.name}</span>
+            <span class:list={['dot', `dot--${a.status}`]} aria-hidden="true"></span>
+          </div>
+          <p>{a.role}</p>
+          <span class:list={['stage', `stage--${a.status}`]}>{statusLabel[a.status]}</span>
+        </li>
+      ))}
+      <li class="agent agent--human">
+        <div class="agent-head">
+          <span class="agent-name">Human scientist</span>
+        </div>
+        <p>Sets objectives, reviews evidence, approves escalation from exploratory to validated claims and any physical experiment.</p>
+        <span class="stage stage--found">Always in the loop</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .arch-legend {
+    margin-bottom: 2rem;
+  }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .flow,
+  .phase-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .flow {
+    position: relative;
+  }
+  /* Feedback rail */
+  .flow::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 2.2rem;
+    bottom: 1.4rem;
+    width: 1px;
+    background: linear-gradient(var(--line-strong), var(--accent-dim) 55%, var(--line-strong));
+  }
+  .phase + .phase {
+    margin-top: 1.1rem;
+  }
+  .phase-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.45rem 3.4rem;
+  }
+  .step + .step {
+    margin-top: 0.4rem;
+  }
+  .step-btn {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem 0.75rem 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .step-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+  .step-btn[aria-expanded='true'] {
+    border-color: var(--accent-dim);
+    background: linear-gradient(90deg, var(--accent-soft), var(--surface) 70%);
+    color: var(--text);
+  }
+  .step-n {
+    justify-self: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    margin-left: 6px;
+  }
+  .step--found .step-n {
+    border-color: var(--stage-found);
+    color: var(--stage-found);
+  }
+  .step--dev .step-n {
+    border-color: var(--stage-dev);
+    color: var(--stage-dev);
+  }
+  .step--plan .step-n {
+    border-style: dashed;
+  }
+  .step--plan .step-btn {
+    background: transparent;
+    border-style: dashed;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dot--found {
+    background: var(--stage-found);
+  }
+  .dot--dev {
+    background: var(--stage-dev);
+  }
+  .dot--plan {
+    border: 1.5px solid var(--stage-plan);
+  }
+
+  .panel {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    min-height: 420px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 2rem;
+  }
+  .panel:empty {
+    display: none;
+  }
+  .step > .detail {
+    display: none;
+  }
+
+  :global(.detail-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  :global(.detail-agent) {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .panel :global(h3),
+  .detail h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.75rem;
+  }
+  .panel :global(p),
+  .detail p {
+    color: var(--text-2);
+  }
+  .panel :global(ul),
+  .detail ul {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .panel :global(ul li),
+  .detail ul li {
+    position: relative;
+    padding: 0.5rem 0 0.5rem 1.4rem;
+    border-top: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .panel :global(ul li::before),
+  .detail ul li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 1.05rem;
+    width: 7px;
+    height: 1px;
+    background: var(--accent);
+  }
+  :global(.detail-meta) {
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.9rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  :global(.detail-meta dt) {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+  :global(.detail-meta dd) {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+
+  .loop-note {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    margin-top: 2rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px dashed var(--accent-dim);
+    border-radius: var(--radius);
+    color: var(--accent);
+    max-width: 860px;
+  }
+  .loop-note svg {
+    flex: none;
+    margin-top: 0.2rem;
+  }
+  .loop-note p {
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .agents {
+    margin-top: 4.5rem;
+  }
+  .agents-title {
+    font-size: 1.4rem;
+  }
+  .agents-sub {
+    color: var(--text-2);
+    margin-top: 0.75rem;
+    max-width: 680px;
+  }
+  .agent-list {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .agent {
+    padding: 1.4rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: var(--bg-2);
+  }
+  .agent + .agent {
+    border-left: 1px solid var(--line);
+  }
+  .agent p {
+    color: var(--text-2);
+    font-size: 0.9rem;
+    flex: 1;
+  }
+  .agent-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .agent-name {
+    font-weight: 600;
+  }
+  .agent--human {
+    background: var(--surface);
+  }
+
+  @media (max-width: 1020px) {
+    .agent-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .agent + .agent {
+      border-left: 0;
+    }
+    .agent {
+      border-top: 1px solid var(--line);
+    }
+    .agent:nth-child(even) {
+      border-left: 1px solid var(--line);
+    }
+    .agent:nth-child(-n + 2) {
+      border-top: 0;
+    }
+    .agent--human {
+      grid-column: 1 / -1;
+      border-left: 0 !important;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .arch-grid {
+      grid-template-columns: 1fr;
+    }
+    .panel {
+      display: none;
+    }
+    .step > .detail:not([hidden]) {
+      display: block;
+      padding: 1.5rem 1.25rem;
+      margin: 0.4rem 0 0.6rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+  }
+  @media (max-width: 560px) {
+    .agent-list {
+      grid-template-columns: 1fr;
+    }
+    .agent:nth-child(even) {
+      border-left: 0;
+    }
+    .agent:nth-child(2) {
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-arch]');
+  if (root) {
+    const panel = root.querySelector<HTMLElement>('[data-panel]')!;
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step-btn]'));
+    const select = (id: string) => {
+      buttons.forEach((b) => {
+        const on = b.dataset.stepBtn === id;
+        b.setAttribute('aria-expanded', String(on));
+        const d = root.querySelector<HTMLElement>(`[data-detail="${b.dataset.stepBtn}"]`);
+        if (d) d.hidden = !on;
+      });
+      const src = root.querySelector<HTMLElement>(`[data-detail="${id}"]`);
+      if (src) panel.innerHTML = src.innerHTML;
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.stepBtn!)));
+    select('generation');
+  }
+</script>

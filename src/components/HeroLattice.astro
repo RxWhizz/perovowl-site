@@ -1,0 +1,198 @@
+---
+// Procedural 2D projection of a corner-sharing BX6 octahedral network
+// (perovskite ABX3), overlaid with a computational graph that traces a
+// discovery path through the lattice.
+const S = 60; // lattice constant in px
+const cols = 9;
+const rows = 8;
+const h = S / 2;
+
+type Pt = { x: number; y: number };
+const octa: Pt[] = [];
+for (let j = 0; j < rows; j++) {
+  for (let i = 0; i < cols; i++) {
+    octa.push({ x: i * S + h, y: j * S + h });
+  }
+}
+const aSites: Pt[] = [];
+for (let j = 0; j < rows - 1; j++) {
+  for (let i = 0; i < cols - 1; i++) {
+    aSites.push({ x: (i + 1) * S, y: (j + 1) * S });
+  }
+}
+
+// Discovery path through lattice indices (i, j)
+const pathIdx: [number, number][] = [
+  [1, 6], [2, 5], [3, 5], [4, 4], [4, 3], [5, 2], [6, 2], [7, 1],
+];
+const path = pathIdx.map(([i, j]) => ({ x: i * S + h, y: j * S + h }));
+const pathD = path.map((p, k) => `${k ? 'L' : 'M'}${p.x} ${p.y}`).join(' ');
+
+// Side branches: candidates evaluated and discarded
+const branches: [number, number, number, number][] = [
+  [2, 5, 2, 6], [3, 5, 3, 6], [4, 4, 5, 4], [4, 3, 3, 3], [5, 2, 5, 1], [6, 2, 6, 3],
+];
+const W = cols * S;
+const H = rows * S;
+---
+<svg
+  class="lattice"
+  viewBox={`0 0 ${W} ${H}`}
+  role="img"
+  aria-label="Schematic perovskite lattice of corner-sharing octahedra with a highlighted discovery path"
+>
+  <defs>
+    <radialGradient id="fade" cx="55%" cy="45%" r="62%">
+      <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+      <stop offset="70%" stop-color="#fff" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+    </radialGradient>
+    <mask id="latticeMask">
+      <rect width={W} height={H} fill="url(#fade)" />
+    </mask>
+  </defs>
+
+  <g mask="url(#latticeMask)">
+    <g class="octa">
+      {octa.map((p) => (
+        <path d={`M${p.x} ${p.y - h} L${p.x + h} ${p.y} L${p.x} ${p.y + h} L${p.x - h} ${p.y} Z`} />
+      ))}
+    </g>
+    <g class="bonds">
+      {octa.map((p) => (
+        <path d={`M${p.x - h} ${p.y} H${p.x + h} M${p.x} ${p.y - h} V${p.y + h}`} />
+      ))}
+    </g>
+    <g class="a-sites">
+      {aSites.map((p) => <circle cx={p.x} cy={p.y} r="4.5" />)}
+    </g>
+    <g class="b-sites">
+      {octa.map((p) => <circle cx={p.x} cy={p.y} r="2.6" />)}
+    </g>
+  </g>
+
+  <g class="branches">
+    {branches.map(([i1, j1, i2, j2]) => (
+      <g>
+        <path d={`M${i1 * S + h} ${j1 * S + h} L${i2 * S + h} ${j2 * S + h}`} />
+        <circle cx={i2 * S + h} cy={j2 * S + h} r="4" />
+      </g>
+    ))}
+  </g>
+  <path class="path-glow" d={pathD} />
+  <path class="path" d={pathD} />
+  <g class="nodes">
+    {path.map((p, k) => (
+      <g style={`--d:${k * 0.35}s`}>
+        <circle class="ring" cx={p.x} cy={p.y} r="9" />
+        <circle class="core" cx={p.x} cy={p.y} r="4.5" />
+      </g>
+    ))}
+  </g>
+  <g class="target">
+    <circle cx={path[path.length - 1].x} cy={path[path.length - 1].y} r="16" />
+  </g>
+</svg>
+
+<style>
+  .lattice {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .octa path {
+    fill: rgba(63, 208, 201, 0.035);
+    stroke: rgba(143, 163, 199, 0.32);
+    stroke-width: 1;
+  }
+  .bonds path {
+    stroke: rgba(143, 163, 199, 0.12);
+    stroke-width: 1;
+  }
+  .a-sites circle {
+    fill: none;
+    stroke: rgba(143, 163, 199, 0.35);
+    stroke-width: 1;
+  }
+  .b-sites circle {
+    fill: rgba(231, 236, 241, 0.5);
+  }
+  .branches path {
+    stroke: rgba(227, 181, 98, 0.45);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 4;
+  }
+  .branches circle {
+    fill: var(--bg);
+    stroke: rgba(227, 181, 98, 0.6);
+    stroke-width: 1.2;
+  }
+  .path,
+  .path-glow {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .path {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 8 6;
+    animation: flow 2.4s linear infinite;
+  }
+  .path-glow {
+    stroke: rgba(63, 208, 201, 0.16);
+    stroke-width: 9;
+  }
+  .nodes .core {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .nodes .ring {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ping 4s ease-out infinite;
+    animation-delay: var(--d);
+  }
+  .target circle {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    stroke-dasharray: 2 4;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 18s linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+  @keyframes ping {
+    0% {
+      opacity: 0.8;
+      transform: scale(0.6);
+    }
+    40%,
+    100% {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .path,
+    .nodes .ring,
+    .target circle {
+      animation: none;
+    }
+  }
+</style>

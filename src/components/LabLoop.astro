@@ -1,0 +1,124 @@
+---
+// Conceptual closed loop between computation and the physical lab.
+const R = 150;
+const cx = 220;
+const cy = 200;
+const nodes = [
+  { label: 'Computational', sub: 'discovery', kind: 'comp' },
+  { label: 'Experiment', sub: 'planning', kind: 'plan' },
+  { label: 'Automated', sub: 'synthesis', kind: 'lab' },
+  { label: 'Automated', sub: 'characterization', kind: 'lab' },
+  { label: 'Data &', sub: 'provenance', kind: 'plan' },
+  { label: 'Model', sub: 'update', kind: 'comp' },
+].map((n, i, arr) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / arr.length;
+  return { ...n, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+});
+---
+<svg
+  class="loop"
+  viewBox="0 0 440 400"
+  role="img"
+  aria-labelledby="loop-title loop-desc"
+>
+  <title id="loop-title">Closed-loop experimentation concept</title>
+  <desc id="loop-desc">
+    A cycle of six stages: computational discovery, experiment planning, automated synthesis, automated
+    characterization, data and provenance, and model update, returning to computational discovery. A human
+    supervisor sits at the centre.
+  </desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 1 L8 5 L0 9" fill="none" stroke="#3fd0c9" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <circle cx={cx} cy={cy} r={R} class="ring" />
+  <circle cx={cx} cy={cy} r={R} class="ring-flow" />
+  {nodes.map((n, i) => {
+    const m = nodes[(i + 1) % nodes.length];
+    const a1 = Math.atan2(n.y - cy, n.x - cx) + 0.28;
+    const a2 = Math.atan2(m.y - cy, m.x - cx) - 0.3;
+    const x1 = cx + R * Math.cos(a1);
+    const y1 = cy + R * Math.sin(a1);
+    const x2 = cx + R * Math.cos(a2);
+    const y2 = cy + R * Math.sin(a2);
+    return <path d={`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`} class="arc" marker-end="url(#arrow)" />;
+  })}
+  {nodes.map((n) => (
+    <g class={`node node--${n.kind}`}>
+      <rect x={n.x - 58} y={n.y - 22} width="116" height="44" rx="3" />
+      <text x={n.x} y={n.y - 3} text-anchor="middle">{n.label}</text>
+      <text x={n.x} y={n.y + 13} text-anchor="middle" class="sub">{n.sub}</text>
+    </g>
+  ))}
+  <g class="center">
+    <circle cx={cx} cy={cy} r="44" />
+    <text x={cx} y={cy - 4} text-anchor="middle">Human</text>
+    <text x={cx} y={cy + 12} text-anchor="middle" class="sub">supervision</text>
+  </g>
+</svg>
+
+<style>
+  .loop {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    margin: 0 auto;
+    font-family: var(--font-sans);
+  }
+  .ring {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .ring-flow {
+    fill: none;
+    stroke: rgba(63, 208, 201, 0.25);
+    stroke-width: 1;
+    stroke-dasharray: 2 10;
+    animation: loopflow 6s linear infinite;
+  }
+  .arc {
+    fill: none;
+    stroke: var(--accent-dim);
+    stroke-width: 1.4;
+  }
+  .node rect {
+    fill: var(--bg-2);
+    stroke: var(--line-strong);
+  }
+  .node--comp rect {
+    stroke: var(--stage-found);
+  }
+  .node--lab rect,
+  .node--plan rect {
+    stroke: var(--stage-plan);
+    stroke-dasharray: 4 3;
+  }
+  text {
+    fill: var(--text);
+    font-size: 12.5px;
+    font-weight: 550;
+  }
+  text.sub {
+    fill: var(--muted);
+    font-size: 11px;
+    font-weight: 400;
+    font-family: var(--font-mono);
+  }
+  .center circle {
+    fill: var(--surface);
+    stroke: var(--amber);
+    stroke-width: 1.2;
+  }
+  @keyframes loopflow {
+    to {
+      stroke-dashoffset: -120;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring-flow {
+      animation: none;
+    }
+  }
+</style>

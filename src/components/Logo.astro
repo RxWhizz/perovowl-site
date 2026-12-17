@@ -1,0 +1,51 @@
+---
+interface Props {
+  size?: number;
+  withWordmark?: boolean;
+  class?: string;
+}
+const { size = 28, withWordmark = true, class: className } = Astro.props;
+---
+<span class:list={['logo', className]}>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <!-- Owl head drawn as a faceted crystal: ear tufts are lattice vertices -->
+    <path
+      d="M5 4.5 L11.5 9 H20.5 L27 4.5 L27.5 17.5 L16 28 L4.5 17.5 Z"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linejoin="round"
+    />
+    <!-- Bonds -->
+    <path d="M11.5 15.5 L16 20.5 L20.5 15.5" stroke="currentColor" stroke-width="1.1" opacity="0.55" />
+    <!-- Eyes: atomic sites -->
+    <circle cx="11.5" cy="15.5" r="3.3" stroke="var(--accent, #3fd0c9)" stroke-width="1.5" />
+    <circle cx="20.5" cy="15.5" r="3.3" stroke="var(--accent, #3fd0c9)" stroke-width="1.5" />
+    <circle cx="11.5" cy="15.5" r="1.1" fill="var(--accent, #3fd0c9)" />
+    <circle cx="20.5" cy="15.5" r="1.1" fill="var(--accent, #3fd0c9)" />
+    <!-- Beak: central B-site -->
+    <path d="M16 19 L17.4 20.6 L16 22.4 L14.6 20.6 Z" fill="currentColor" />
+  </svg>
+  {withWordmark && <span class="logo-word">PEROVOWL</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text);
+  }
+  .logo-word {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    font-size: 0.95rem;
+  }
+</style>
