@@ -3,6 +3,10 @@
 const R = 150;
 const cx = 220;
 const cy = 200;
+const BW = 128; // node box width
+const BH = 44; // node box height
+const PAD = 7; // gap between arc end and box edge
+
 const nodes = [
   { label: 'Computational', sub: 'discovery', kind: 'comp' },
   { label: 'Experiment', sub: 'planning', kind: 'plan' },
@@ -12,8 +16,37 @@ const nodes = [
   { label: 'Model', sub: 'update', kind: 'comp' },
 ].map((n, i, arr) => {
   const a = -Math.PI / 2 + (i * 2 * Math.PI) / arr.length;
-  return { ...n, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
+  return { ...n, a, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) };
 });
+
+// Angle at which the circle leaves a node's (padded) box, searching in direction `dir`.
+const exitAngle = (n: (typeof nodes)[number], dir: 1 | -1) => {
+  const hw = BW / 2 + PAD;
+  const hh = BH / 2 + PAD;
+  let t = n.a;
+  for (let k = 0; k < 2000; k++) {
+    t += dir * 0.002;
+    const px = cx + R * Math.cos(t);
+    const py = cy + R * Math.sin(t);
+    if (Math.abs(px - n.x) > hw || Math.abs(py - n.y) > hh) return t;
+  }
+  return t;
+};
+
+const pt = (t: number) => `${(cx + R * Math.cos(t)).toFixed(2)} ${(cy + R * Math.sin(t)).toFixed(2)}`;
+
+const arcs = nodes.map((n, i) => {
+  const m = nodes[(i + 1) % nodes.length];
+  let a1 = exitAngle(n, 1);
+  let a2 = exitAngle(m, -1);
+  if (a2 < a1) a2 += 2 * Math.PI;
+  return `M${pt(a1)} A${R} ${R} 0 0 1 ${pt(a2)}`;
+});
+
+// Full clockwise circle starting at the top, used as the motion path for pulses.
+const orbit = `M${cx} ${cy - R} A${R} ${R} 0 1 1 ${cx} ${cy + R} A${R} ${R} 0 1 1 ${cx} ${cy - R}`;
+const DUR = 12; // seconds per full loop
+const pulses = [0, 1, 2];
 ---
 <svg
   class="loop"
@@ -28,30 +61,33 @@ const nodes = [
     supervisor sits at the centre.
   </desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 1 L8 5 L0 9" fill="none" stroke="#3fd0c9" stroke-width="1.5" />
+    <marker id="loop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#3fd0c9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </marker>
   </defs>
+
   <circle cx={cx} cy={cy} r={R} class="ring" />
-  <circle cx={cx} cy={cy} r={R} class="ring-flow" />
-  {nodes.map((n, i) => {
-    const m = nodes[(i + 1) % nodes.length];
-    const a1 = Math.atan2(n.y - cy, n.x - cx) + 0.28;
-    const a2 = Math.atan2(m.y - cy, m.x - cx) - 0.3;
-    const x1 = cx + R * Math.cos(a1);
-    const y1 = cy + R * Math.sin(a1);
-    const x2 = cx + R * Math.cos(a2);
-    const y2 = cy + R * Math.sin(a2);
-    return <path d={`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`} class="arc" marker-end="url(#arrow)" />;
-  })}
+
+  {arcs.map((d) => <path d={d} class="arc" marker-end="url(#loop-arrow)" />)}
+
+  <g class="pulses" aria-hidden="true">
+    {pulses.map((k) => (
+      <circle r="3.2" class="pulse">
+        <animateMotion dur={`${DUR}s`} begin={`${(-k * DUR) / pulses.length}s`} repeatCount="indefinite" path={orbit} />
+      </circle>
+    ))}
+  </g>
+
   {nodes.map((n) => (
     <g class={`node node--${n.kind}`}>
-      <rect x={n.x - 58} y={n.y - 22} width="116" height="44" rx="3" />
+      <rect x={n.x - BW / 2} y={n.y - BH / 2} width={BW} height={BH} rx="3" />
       <text x={n.x} y={n.y - 3} text-anchor="middle">{n.label}</text>
       <text x={n.x} y={n.y + 13} text-anchor="middle" class="sub">{n.sub}</text>
     </g>
   ))}
+
   <g class="center">
+    <circle cx={cx} cy={cy} r="46" class="halo" />
     <circle cx={cx} cy={cy} r="44" />
     <text x={cx} y={cy - 4} text-anchor="middle">Human</text>
     <text x={cx} y={cy + 12} text-anchor="middle" class="sub">supervision</text>
@@ -65,23 +101,21 @@ const nodes = [
     height: auto;
     margin: 0 auto;
     font-family: var(--font-sans);
+    overflow: visible;
   }
   .ring {
     fill: none;
     stroke: var(--line);
     stroke-width: 1;
   }
-  .ring-flow {
-    fill: none;
-    stroke: rgba(63, 208, 201, 0.25);
-    stroke-width: 1;
-    stroke-dasharray: 2 10;
-    animation: loopflow 6s linear infinite;
-  }
   .arc {
     fill: none;
     stroke: var(--accent-dim);
     stroke-width: 1.4;
+  }
+  .pulse {
+    fill: var(--accent);
+    filter: drop-shadow(0 0 4px rgba(63, 208, 201, 0.8));
   }
   .node rect {
     fill: var(--bg-2);
@@ -102,7 +136,7 @@ const nodes = [
   }
   text.sub {
     fill: var(--muted);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 400;
     font-family: var(--font-mono);
   }
@@ -111,14 +145,31 @@ const nodes = [
     stroke: var(--amber);
     stroke-width: 1.2;
   }
-  @keyframes loopflow {
-    to {
-      stroke-dashoffset: -120;
+  .center .halo {
+    fill: none;
+    stroke: rgba(227, 181, 98, 0.35);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: halo 4s ease-out infinite;
+  }
+  @keyframes halo {
+    0% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.35);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ring-flow {
+    .pulses {
+      display: none;
+    }
+    .center .halo {
       animation: none;
+      opacity: 0;
     }
   }
 </style>
